@@ -63,9 +63,8 @@ fit-balance/
 
 **Folder map**
 
-Entries marked **(core)** are the staleness-check set — swept at
-Workflow step 7 and by the `doc-audit` skill. Say "check core docs"
-(or "check important docs") to run a full sweep on demand, any time.
+Entries marked **(core)** are the staleness-check set: docs to check
+against the code after a change.
 
 `README.md` **(core)** — front door: stack, example, getting started.
 
@@ -74,17 +73,12 @@ Workflow step 7 and by the `doc-audit` skill. Say "check core docs"
 `specs/` — architecture/mission/stack/roadmap docs, plus active
 per-feature specs.
 - `architecture.md` **(core)** — stack decisions (Tech stack section), layering
-  (High-level architecture section), and future direction. Read by
-  the `feature-spec` skill before drafting every spec, and again for
-  its architecture-fit check after `plan.md` is drafted.
-- `mission.md` **(core)** — the *why* behind Purpose above. Read by the
-  `feature-spec` skill before drafting every spec.
-- `roadmap.md` **(core)** — phase list; `feature-spec` finds the next incomplete
-  phase here to branch and scaffold.
+  (High-level architecture section), and future direction.
+- `mission.md` **(core)** — the *why* behind Purpose above.
+- `roadmap.md` **(core)** — phase list and build status.
 - `YYYY-MM-DD-<slug>/{requirements,plan,validation}.md` — one dated
-  folder per feature, written by the `feature-spec` skill (see Agent
-  skills, below). Never deleted — same historical-record treatment as
-  `docs/adr/`.
+  folder per feature. Never deleted — same historical-record treatment
+  as `docs/adr/`.
 
 `docs/adr/` — holds the *why*.
 - One immutable file per past engine change.
@@ -143,65 +137,3 @@ for phase-by-phase build status.
   (the "apple + bodycon" case in CURRENT_STATE.md). Every engine change must
   keep `tests/test_balance_points.py` and `tests/test_scoring.py`
   green. That suite encodes all 5 worked examples.
-
-## Working preferences
-
-- Prefer the stack's standard, best-practice approach over the smallest
-  diff, including for configuration, validation, typing and tests. This
-  overrides any guidance that favors fewer dependencies or abstractions;
-  that guidance still applies to scope (no unrequested features).
-- Fail loudly: specific exceptions, no bare `except`, no silent
-  fallbacks.
-- When choosing between approaches, say which and why.
-
-## Workflow
-
-`main` is branch-protected on GitHub (required status checks: `lint`,
-`type-check`, `test`, `web`; enforced for admins too) — **direct
-pushes to `main` are rejected outright**, even trivial one-line fixes.
-Every change, trivial or not, needs step 6's branch-and-PR path; only
-the spec (steps 1–2) is skippable for a trivial change.
-
-Every non-trivial change gets a spec before code (trivial changes skip
-straight to Implement).
-
-1. **Kick off** — `feature-spec` skill: reads `specs/roadmap.md`
-   (finds the next incomplete phase), then `specs/mission.md` +
-   `specs/architecture.md` in full for guidance; branches, interviews,
-   and writes
-   `specs/YYYY-MM-DD-<slug>/{requirements,plan,validation}.md`. Once
-   `plan.md` is drafted, checks architecture fit (layering/stack)
-   against that same `specs/architecture.md` read before requesting
-   approval. See `.claude/skills/feature-spec/SKILL.md`.
-2. **Wait for explicit approval** of `requirements.md` + `plan.md`
-   before implementing.
-3. **Implement.** `validation.md` must require `./check.sh` passing in
-   full, not just a new assertion for this feature.
-4. **Engine change?** (any edit to `balance_points.py` /
-   `effects.yaml` / `scoring.py`): run `new-decision` — writes
-   `docs/adr/NNNN-slug.md` + `docs/adr/README.md`, updates `CURRENT_STATE.md`
-   with the resulting current-state behavior. Land the worked example
-   in `tests/test_balance_points.py` or `tests/test_scoring.py`
-   specifically — `validation.md` must say so explicitly.
-5. **Before merging:** run `changelog` — writes `CHANGELOG.md` from
-   `git log`.
-6. One commit per decision. Push the branch, open a PR (`gh pr
-   create`), let CI run (`.github/workflows/ci.yml`). Merge via `gh pr
-   merge`, delete both the local and remote branch.
-7. **Close out — sweep the Folder map's `(core)` docs for staleness**,
-   not just `CURRENT_STATE.md`. `CURRENT_STATE.md` and the two
-   `docs/project_docs/` diagrams always get checked; the rest only if
-   this feature actually touched what they cover (see each entry's
-   note above). Run `doc-audit` for this, or do it inline for a small,
-   obviously-scoped change. `specs/` folders are never deleted, same
-   as `docs/adr/`.
-
-## Agent skills
-
-| Skill | Reads | Writes |
-|---|---|---|
-| `feature-spec` (`AskUserQuestion`: Scope/Decisions/Context) | `specs/roadmap.md`, `specs/mission.md`, `specs/architecture.md` (read once in full — used both for guidance and the later architecture-fit check) | `specs/YYYY-MM-DD-<slug>/{requirements,plan,validation}.md`. See `.claude/skills/feature-spec/SKILL.md`. |
-| `new-decision` | `docs/adr/*.md` (next number) | `docs/adr/NNNN-slug.md`, `docs/adr/README.md`; updates `CURRENT_STATE.md`'s current-state text. |
-| `changelog` | `git log` | `CHANGELOG.md`; run before merging a branch. See `.claude/skills/changelog/SKILL.md`. |
-| `doc-audit` | `CLAUDE.md`'s Folder map (for the `(core)`-marked list), then each core doc + the code it describes | Nothing — reports staleness findings only. Run at Workflow step 7, or on demand ("check core docs"). See `.claude/skills/doc-audit/SKILL.md`. |
-| `/domain-modeling` | — | `docs/adr/` (same pre-existing convention as `new-decision` — not overridden), plus a thin `CONTEXT.md` that grows lazily alongside it. See `docs/agents/domain.md`. |
