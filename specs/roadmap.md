@@ -46,7 +46,7 @@ these are drawn from.
 
 AI-assisted features (photo-upload closet, grounded explanations, a
 personal RAG corpus, a tool-calling assistant) aren't committed
-phases yet — see `specs/architecture.md`'s "Future development"
-section for the early direction. Also unscheduled: multi-garment
+phases yet — see `SPEC.md`'s "Out of Scope (Deferred)" section for
+the early direction. Also unscheduled: multi-garment
 outfit parsing, to "recreate this inspo look, adjusted for my
 proportions."
