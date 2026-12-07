@@ -5,9 +5,12 @@ Plan: [`tasks/plan.md`](plan.md). Spec: [`SPEC-deploy-v1.md`](../SPEC-deploy-v1.
 exact commands. Placeholders like `$ACCOUNT_ID` stand in for real AWS
 values; none go into the repo.
 
+A task is done when all its acceptance-criteria and verification boxes
+are ticked; a checkpoint is passed when its boxes are ticked.
+
 ## Phase 1: Container
 
-### - [ ] Task 1: Harden `ALLOWED_ORIGINS` parsing
+### Task 1: Harden `ALLOWED_ORIGINS` parsing
 
 **Description:** The health/CORS slice (#25) added configurable CORS
 origins. A code review (`specs/2026-10-22-deploy-v1/code-review-findings.md`,
@@ -29,7 +32,7 @@ is deployed.
 **Files likely touched:** `api/settings.py`, `tests/test_api.py`
 **Estimated scope:** S
 
-### - [ ] Task 2: Dockerfile, `.dockerignore`, linux/amd64 build
+### Task 2: Dockerfile, `.dockerignore`, linux/amd64 build
 
 **Description:** Package the API as an image that runs the same Python
 version as CI, with the Lambda Web Adapter included. Contents are in old
@@ -49,7 +52,7 @@ plan, slice 1 steps 2 to 4.
 **Files likely touched:** `Dockerfile`, `.dockerignore`
 **Estimated scope:** S
 
-### - [ ] Task 3: Verify the container locally
+### Task 3: Verify the container locally
 
 **Description:** Prove the image behaves like the local API before touching
 AWS. Steps are in old plan, slice 1 step 5. Needs Docker running.
@@ -73,7 +76,7 @@ AWS. Steps are in old plan, slice 1 step 5. Needs Docker running.
 
 ## Phase 2: API live
 
-### - [ ] Task 4: AWS account, CLI and budget alert
+### Task 4: AWS account, CLI and budget alert
 
 **Description:** Set up the AWS account and tooling. Starts early because
 signup can take time; it does not depend on the container tasks. Steps and
@@ -92,7 +95,7 @@ JSON are in old plan, slice 2 step 1.
 **Files likely touched:** none in the repo
 **Estimated scope:** M
 
-### - [ ] Task 5: ECR repository and image push
+### Task 5: ECR repository and image push
 
 **Description:** Create the image registry and push the first version from
 the local machine. Old plan, slice 2 step 2.
@@ -108,7 +111,7 @@ the local machine. Old plan, slice 2 step 2.
 **Files likely touched:** none in the repo
 **Estimated scope:** S
 
-### - [ ] Task 6: Lambda function with a concurrency cap
+### Task 6: Lambda function with a concurrency cap
 
 **Description:** Create the execution role and the function from the image,
 with a small reserved concurrency as the cost guard. Old plan, slice 2
@@ -126,7 +129,7 @@ step 3.
 **Files likely touched:** none in the repo
 **Estimated scope:** M
 
-### - [ ] Task 7: Function URL, live checks, cold-start time
+### Task 7: Function URL, live checks, cold-start time
 
 **Description:** Expose the function publicly with no AWS auth (the app has
 no login) and check it works. Old plan, slice 2 steps 4 to 6.
@@ -151,7 +154,7 @@ no login) and check it works. Old plan, slice 2 steps 4 to 6.
 
 ## Phase 3: Web live
 
-### - [ ] Task 8: S3 bucket and CloudFront serving the web build
+### Task 8: S3 bucket and CloudFront serving the web build
 
 **Description:** Host the built web app on a private S3 bucket behind
 CloudFront (origin access control, HTTPS only, default domain). Old plan,
@@ -169,7 +172,7 @@ slice 3 steps 1 and 2.
 **Files likely touched:** none in the repo
 **Estimated scope:** M
 
-### - [ ] Task 9: Allow the CloudFront origin and verify end to end
+### Task 9: Allow the CloudFront origin and verify end to end
 
 **Description:** Point the API's allowed origins at the CloudFront address
 and run the full walk-through. Old plan, slice 3 steps 3 and 4.
@@ -194,7 +197,7 @@ list every one.
 
 ## Phase 4: Automation and docs
 
-### - [ ] Task 10: GitHub OIDC role for deploys
+### Task 10: GitHub OIDC role for deploys
 
 **Description:** Let GitHub Actions deploy without stored AWS keys: an
 identity provider for GitHub and a role limited to this repository and
@@ -214,7 +217,7 @@ identity provider for GitHub and a role limited to this repository and
 **Files likely touched:** a temporary workflow file, removed after the test
 **Estimated scope:** M
 
-### - [ ] Task 11: Deploy workflow (API and web jobs)
+### Task 11: Deploy workflow (API and web jobs)
 
 **Description:** A GitHub Actions workflow that runs only after the existing
 CI passes on `main`, with an API job and a web job. Old plan, slice 4 steps
@@ -232,22 +235,24 @@ CI passes on `main`, with an API job and a web job. Old plan, slice 4 steps
 **Files likely touched:** `.github/workflows/deploy.yml`
 **Estimated scope:** M
 
-### - [ ] Task 12: Docs and close-out
+### Task 12: Docs and close-out
 
 **Description:** Record the deployed state and fold the delta spec into
-`SPEC.md`. Old plan, slice 5.
+`SPEC.md`. (Old plan slice 5 is superseded by this task: its
+`architecture.md`, `doc-audit` and `changelog` steps no longer apply.)
 
 **Acceptance criteria:**
 - [ ] README has the live link, a screenshot and one line on cold starts, written as for real users.
 - [ ] `SPEC-deploy-v1.md` is folded into `SPEC.md` (deployment in Tech Stack, Commands and Project Structure), which becomes V2; the delta's status line becomes `Status: implemented`.
 - [ ] `docs/project_docs/architecture-overview.md` shows the deployed shape.
 - [ ] Roadmap marks Phase 14 shipped.
+- [ ] Any command still needed from `specs/2026-10-22-deploy-v1/plan.md` is in `docs/project_docs/phase14-deploy-guide.md`; then the old folder is deleted and `SPEC.md`'s Project Structure line for it removed.
 
 **Verification:**
 - [ ] `./check.sh` is green; the live link in the README loads.
 
 **Dependencies:** Task 11
-**Files likely touched:** `README.md`, `SPEC.md`, `SPEC-deploy-v1.md`, `docs/project_docs/architecture-overview.md`, `specs/roadmap.md`
+**Files likely touched:** `README.md`, `SPEC.md`, `SPEC-deploy-v1.md`, `docs/project_docs/architecture-overview.md`, `docs/project_docs/phase14-deploy-guide.md`, `specs/roadmap.md`, `specs/2026-10-22-deploy-v1/` (deleted)
 **Estimated scope:** M
 
 ### Checkpoint: complete

@@ -105,11 +105,13 @@ scripts/          → offline spikes, not part of the app
 SPEC.md               → this spec: the current system
 SPEC-<change>.md      → delta spec for a change in progress
 tasks/plan.md, todo.md → the plan and task checklist for the current change
-CURRENT_STATE.md      → engine formulas and worked examples (source of truth)
+CURRENT_STATE.md      → engine formulas and worked examples (source of truth;
+                        read it before any design decision)
 specs/roadmap.md      → phase-by-phase build history
-specs/YYYY-MM-DD-*/   → frozen: per-feature specs from before this layout
-docs/adr/             → frozen: one decision record per past engine change
-docs/plans/           → frozen: plan docs from before specs/ existed
+specs/2026-10-22-deploy-v1/ → earlier Phase 14 spec; its plan.md is the
+                        command reference for tasks/todo.md; deleted
+                        when Phase 14 ships
+docs/adr/             → append-only: one decision record per engine change
 docs/project_docs/    → human-readable write-ups and diagrams
 ```
 
@@ -150,10 +152,12 @@ docs/project_docs/    → human-readable write-ups and diagrams
 
 ## Boundaries
 
-- **Always:** run `./check.sh` before a commit; keep each change to one
-  small slice; show each new or changed doc and wait for approval before
-  commit, push or PR; explain a new tool or term in one line before
-  using it.
+- **Always:** run `./check.sh` before a commit; give an engine change a
+  new ADR in `docs/adr/` (immutable once accepted; a reversal gets a new
+  ADR that supersedes it) and update `CURRENT_STATE.md` to match; keep
+  each change to one small slice; show each new or changed doc and wait
+  for approval before commit, push or PR; explain a new tool or term in
+  one line before using it.
 - **Ask first:** editing the engine files (`balance_points.py`,
   `effects.yaml`, `scoring.py`); adding a dependency; changing CI or
   branch protection; anything that costs money or creates a cloud
@@ -169,8 +173,7 @@ Every change keeps all of these true:
 1. `./check.sh` is green.
 2. All 5 worked examples pass in `tests/test_balance_points.py` and
    `tests/test_scoring.py`.
-3. Balance points, not shape categories, drive scoring.
-4. The API returns the same verdict as calling `score()` directly for
+3. The API returns the same verdict as calling `score()` directly for
    the same inputs (guaranteed by reusing the `schemas.py` models
    unchanged).
 
@@ -201,6 +204,24 @@ Testing when planned: a fixed set of test photos with expected tags
 (including one ambiguous case that must trip the uncertain flag), and a
 golden set of reasons → explanations where the groundedness check must
 reject an injected unfaithful rewrite.
+
+**Personal-fit spike follow-ups** (roadmap Phase 13). Spike 1 asked an
+LLM to tag 8 garment photos (`scripts/spike_photo_tagging.py`; raw log
+`data/personal_fit_spike.json`, gitignored): 1 agree, 7 partial, 0
+disagree — useful as a first pass, not reliable unattended. Open
+decisions:
+
+- **Vocabulary:** add `crew_neck` (came up twice). An engine change, so
+  it gets its own ADR. Other gaps seen: ruffled hem, pleating, flowy
+  fabric, thick straps.
+- **`a_line` prompt:** the model over-applies `a_line` (suggested on 4
+  garments, right on 1); a tighter definition in the prompt is cheap to
+  try.
+- **Spike 2:** feed the person's one-sentence rationale into the prompt
+  to fix rise and length misses (flat-lay photos hide them).
+
+Caveat: the same person picked the tags and judged the verdicts, so a
+clean run only shows the rules aren't obviously wrong.
 
 **Also deferred:**
 

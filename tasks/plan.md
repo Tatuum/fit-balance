@@ -12,9 +12,11 @@ something that works on its own.
 Already done (no task): the health endpoint and `pydantic-settings` CORS,
 merged in #25.
 
-Exact commands live in the frozen earlier plan,
+Exact commands live in the earlier plan,
 `specs/2026-10-22-deploy-v1/plan.md` ("old plan" in `tasks/todo.md`);
-each task points to its section instead of copying it.
+each task points to its section instead of copying it. Where a task and
+the old plan disagree, the task wins. The old folder is deleted in
+task 12.
 
 ## Architecture Decisions
 

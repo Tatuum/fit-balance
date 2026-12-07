@@ -2,8 +2,7 @@
 
 Full project history, renumbered as small, independently-shippable
 phases. `[x]` shipped, `[~]` partially shipped / in progress, `[ ]`
-not started. See `docs/plans/README.md` for the pre-`specs/` record
-these are drawn from.
+not started. Earlier plan docs for these phases are in git history.
 
 - [x] **Phase 1 — Balance-point calculator + worked-example tests.**
   Pure functions for the women's v0 formula set; the 5 CURRENT_STATE.md worked
@@ -24,23 +23,22 @@ these are drawn from.
   Measurement/garment form → API → geometry-only avatar. Verified:
   manually loaded the web app and confirmed the avatar updates with
   measurement changes. (docs/project_docs/phase5-avatar.md)
-- [x] **Phase 6 — Manual garment-item catalog.** (docs/plans/0001)
+- [x] **Phase 6 — Manual garment-item catalog.**
 - [x] **Phase 8 — Single-garment "try it on" balance advice.**
-  (docs/plans/0005)
 - [x] **Phase 9 — Per-dimension technique recommendations** with
-  garment examples. (docs/plans/0006)
+  garment examples.
 - [x] **Phase 10 — Discrete severity-level scoring**, replacing
-  continuous cross-axis summation. (docs/plans/0007, ADR 0010)
+  continuous cross-axis summation. (ADR 0010)
 - [~] **Phase 11 — Corrected overlay avatar (spike).** A dashed
   outline sketching a garment's effect on the silhouette, drawn in the
   single-garment panel. Hand-tuned, not yet validated for visual
-  accuracy. (docs/plans/0009)
+  accuracy.
 - [ ] **Phase 12 — Real, LLM-classified garment catalog**, replacing
-  the hand-authored `garments.yaml`. Deferred. (docs/plans/0003)
+  the hand-authored `garments.yaml`. Deferred.
 - [~] **Phase 13 — Personal-fit spike:** photo + self-reported tags,
   ahead of the private-closet idea below. Spikes 0 and 1 done; results
   and open follow-ups (`a_line` prompt, `crew_neck`, Spike 2) are in
-  docs/plans/0012.
+  `SPEC.md`'s "Out of Scope (Deferred)" section.
 - [ ] **Phase 14 — Deploy v1.** Public API + web app, with the live link
   and a screenshot in the README. No photo upload, auth, or database.
 

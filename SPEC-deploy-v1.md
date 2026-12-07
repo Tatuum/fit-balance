@@ -17,8 +17,10 @@ HTTPS address, with the live link and a screenshot in the README.
   measurements, and gets the same verdict the local app gives.
 
 Implements roadmap Phase 14. The earlier per-feature spec for this phase,
-`specs/2026-10-22-deploy-v1/`, is frozen; its `plan.md` still holds the
-exact commands that `tasks/todo.md` points to.
+`specs/2026-10-22-deploy-v1/`, stays until Phase 14 ships: its `plan.md`
+holds the exact commands that `tasks/todo.md` points to. If a command
+there turns out wrong, the fix goes in the task in `tasks/todo.md`, which
+wins over the old plan.
 
 ## Current Behavior
 
