@@ -437,4 +437,4 @@ was considered and dropped for 0016, not added.
 ## Build order — status
 
 Phase-by-phase build status lives in `specs/roadmap.md`. See
-`specs/architecture.md` for the architecture and stack decisions.
+`SPEC.md` for the architecture and stack decisions.

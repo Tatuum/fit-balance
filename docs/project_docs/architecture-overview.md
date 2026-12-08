@@ -1,7 +1,7 @@
 # System architecture overview
 
-`specs/architecture.md` is the source of truth for layering rules and
-stack choices/non-goals. This file is a companion for a human to get
+`SPEC.md` (Tech Stack, Project Structure and Boundaries) is the source
+of truth for layering rules and stack choices/non-goals. This file is a companion for a human to get
 oriented at a glance — a diagram of the same layering, plus the
 per-library rationale behind each choice. If this ever looks out of
 sync with that file, it wins.

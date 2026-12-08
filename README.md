@@ -131,5 +131,5 @@ The core engine, API, and web app are shipped and tested.
 AI-assisted features (photo-upload closet, grounded explanations, a
 personal RAG corpus, a conversational assistant) aren't committed yet
 — see [`specs/roadmap.md`](specs/roadmap.md) for phase-by-phase status
-and `specs/architecture.md`'s "Future development" section for the
+and [`SPEC.md`](SPEC.md)'s "Out of Scope (Deferred)" section for the
 early direction.

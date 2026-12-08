@@ -1,6 +1,7 @@
 """Spike: ask an LLM which styling techniques a garment photo shows.
 
-Offline utility (docs/plans/0012, Spike 1). Not imported by the app; needs
+Offline utility (roadmap Phase 13, Spike 1; results in SPEC.md's
+"Out of Scope (Deferred)"). Not imported by the app; needs
 ANTHROPIC_API_KEY and the `spike` dependency group. Never run in CI.
 
     uv run --env-file .env --group spike python scripts/spike_photo_tagging.py photo.jpg

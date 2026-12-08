@@ -1,6 +1,6 @@
-# docs/adr/ and docs/plans/ are immutable historical records (see
-# CLAUDE.md) — never auto-reformatted, even for trailing whitespace.
-exclude: ^docs/(adr|plans)/
+# docs/adr/ holds immutable decision records (see SPEC.md) — never
+# auto-reformatted, even for trailing whitespace.
+exclude: ^docs/adr/
 
 repos:
   # Basic file hygiene (all file types)
