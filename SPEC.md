@@ -115,6 +115,42 @@ docs/adr/             → append-only: one decision record per engine change
 docs/project_docs/    → human-readable write-ups and diagrams
 ```
 
+## Architecture Rules
+
+Pattern: a service layer. Every new function belongs to one layer and
+follows its rule. A plan names, for each new function, its layer, what
+it calls, and the data shape it takes and returns.
+
+- **Endpoint** (`api/`): parse the request, call exactly one use case,
+  return its result. No domain logic, no engine calls.
+- **Use case** (feature layers in `src/fit_balance/`): takes request
+  models such as `Measurements`, does all the orchestration, and calls
+  only other use cases and the engine's public functions.
+- **Engine public interface:** `compute_womens_balance_points`,
+  `quantize` and `score`, plus anything a later ADR adds. Everything
+  else in an engine file is private, including `AXIS_RULES`,
+  `EFFECTS_TABLE`, `axis_level` and `axis_value`.
+- **Data shapes:** each shape is defined once in Python. Conversion to
+  API response models lives in one place. `web/src/lib/types.ts`
+  mirrors the response models and changes in the same commit.
+- **When a rule forces a workaround,** stop and propose a change
+  instead. For engine data that isn't public, that means a new public
+  engine function with an ADR, never importing internals.
+- **After each slice,** update the "Who calls whom" diagram
+  (`docs/learning/codebase-guide/system-map.html`) and flag any arrow
+  that breaks these rules.
+
+**Known exceptions.** This code predates the rules; new code must not
+copy it:
+
+- Every POST endpoint computes balance points itself, and `/score`
+  calls `score()` directly.
+- `technique_advice.py` imports `AXIS_RULES`, `EFFECTS_TABLE`,
+  `axis_level` and `axis_value`.
+- `api/main.py` holds the response conversions, and three shapes
+  (garment summary, dimension advice, technique example) are defined
+  three times: use-case dataclass, API model, TypeScript type.
+
 ## Code Style
 
 - Every environment variable is a field on `Settings`
