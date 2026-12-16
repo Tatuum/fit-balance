@@ -93,8 +93,10 @@ scripts/          → offline spikes, not part of the app
 - Within it, the engine (`balance_points.py`, `effects.yaml`,
   `scoring.py`) is the scoring core; an **engine change** means an edit
   to those three files. `schemas.py` is a thin wrapper around it.
-- `api/` reuses the `schemas.py` models unchanged as request/response
-  bodies and talks to `web/` over JSON/HTTP.
+- `api/` reuses the `schemas.py` models unchanged inside its
+  request/response bodies, and talks to `web/` over JSON/HTTP. Results
+  of the feature layers are converted into API-only response models
+  (see Architecture Rules, known exceptions).
 - `web/`: measurements form → API → advice and verdicts, plus the SVG
   avatar.
 - API and web are consumers of the library, not dependencies of it.
@@ -191,7 +193,9 @@ copy it:
 - **Always:** run `./check.sh` before a commit; give an engine change a
   new ADR in `docs/adr/` (immutable once accepted; a reversal gets a new
   ADR that supersedes it) and update `CURRENT_STATE.md` to match; keep
-  each change to one small slice; show each new or changed doc and wait
+  each change to one small slice; when a change alters something a spec
+  states, update that spec in the same commit (the delta spec during a
+  change, `SPEC.md` at close-out); show each new or changed doc and wait
   for approval before commit, push or PR; explain a new tool or term in
   one line before using it.
 - **Ask first:** editing the engine files (`balance_points.py`,
