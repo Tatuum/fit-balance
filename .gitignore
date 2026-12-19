@@ -9,3 +9,4 @@ user.md
 docs/learning/
 data/
 .env
+.DS_Store

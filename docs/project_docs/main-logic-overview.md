@@ -73,7 +73,7 @@ in: Measurements
       ▼
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃                     ENGINE                          ┃
-┃  (CLAUDE.md: an engine change = an edit to any      ┃
+┃  (SPEC.md: an engine change = an edit to any        ┃
 ┃   of these three files)                             ┃
 ┃                                                     ┃
 ┃  ┌───────────────────────┐                          ┃
