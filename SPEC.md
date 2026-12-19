@@ -201,10 +201,13 @@ copy it:
 - **Ask first:** editing the engine files (`balance_points.py`,
   `effects.yaml`, `scoring.py`); adding a dependency; changing CI or
   branch protection; anything that costs money or creates a cloud
-  resource.
-- **Never:** let a shape label enter the scoring logic; commit secrets;
-  push directly to `main`; add an LLM orchestration framework (raw API
-  calls only); add a vector database or image embeddings.
+  resource; adding an LLM orchestration framework or agent SDK (the
+  first agent loop is built with raw API calls); adding embeddings or
+  a vector store; changing the LLM model or provider.
+- **Never:** let a shape label enter the scoring logic; let LLM output,
+  embeddings or similarity scores decide a verdict; pass LLM-suggested
+  tags to the engine before the user reviews them; detect body shape
+  from photos; commit secrets; push directly to `main`.
 
 ## Success Criteria
 
@@ -216,34 +219,70 @@ Every change keeps all of these true:
 3. The API returns the same verdict as calling `score()` directly for
    the same inputs (guaranteed by reusing the `schemas.py` models
    unchanged).
+4. Every shipped LLM feature still meets its eval threshold.
 
-## Out of Scope (Deferred)
+## AI Features
 
-**AI-assisted features** — early direction, not committed. Guardrails
-for all of them: the LLM never invents a verdict (it only proposes tags
-for human review, or phrases reasons the engine already derived); the
-engine files stay untouched; no computer vision.
+Planned, in the build order below, after Phase 14 (deploy) and the
+layering cleanup. Each feature gets its own delta spec, which names its
+evals.
 
-Planned build order:
+**Guardrails.** The engine decides every verdict; an LLM helps around
+it.
+
+- An LLM may: suggest tags for the user to review, phrase reasons the
+  engine already gave, choose from items whose tags were reviewed, and
+  call use cases as tools. It never produces a verdict and never
+  changes the engine files.
+- Embeddings and similarity may find or rank items and text, never
+  score them.
+- An agent's tools are use cases, never engine internals (see
+  Architecture Rules).
+- Vision is used on garment photos only, never to judge a body.
+- When an LLM call fails or times out, the user gets the engine's
+  result without the AI part, never invented text.
+
+**Engineering rules for every LLM feature:**
+
+- **Evals:** a golden set and a pass threshold, run before shipping and
+  after every prompt or model change, with results recorded. Evals call
+  a paid API, so they run on demand, not in CI.
+- **Prompts** live in versioned files, not inline strings.
+- **Model ID and API keys** are `Settings` fields.
+- **Tracing:** every call records prompt version, model, tokens,
+  latency and cost. The tool is chosen in the first feature's delta
+  spec.
+- **Cost guard:** a rate limit and a daily token budget before any paid
+  call is reachable from the public app.
+
+**Build order:**
 
 1. **Private photo-upload closet.** An LLM suggests technique tags from a
    photo; tags outside `effects.yaml`'s vocabulary are flagged as
    uncertain; the user reviews them; the engine scores them unchanged.
-   Saves tags + verdict only (no images, no embeddings); similar items
-   found by tag overlap. Single user; the app's first database (SQLite).
+   Saves tags + verdict only (no images); similar items found by tag
+   overlap. Single user; the app's first database (SQLite).
 2. **Grounded explanations + faithfulness check.** Turn the engine's
    structured reasons into prose, saying only what the reasons (and the
    corpus, once built) support; a groundedness check flags drift.
 3. **Text corpus for retrieval.** A small committed seed corpus plus
    user-uploaded articles or transcripts; personal use only; grounds the
-   explanations.
+   explanations. Keyword, embedding or hybrid search is decided in its
+   delta spec.
 4. **Tool-calling assistant.** A chat interface where the LLM calls the
-   real endpoints (scoring, closet, retrieval) as tools.
+   use cases (scoring, closet, retrieval) as tools. The first loop is
+   raw API calls; a framework or agent SDK may follow, compared against
+   it.
+5. **Outfit suggestions.** An LLM composes outfits from reviewed items
+   for an occasion; the engine scores each one; only outfits that pass
+   are shown, with the engine's reasons. Compared against plain
+   enumeration of all combinations.
 
-Testing when planned: a fixed set of test photos with expected tags
-(including one ambiguous case that must trip the uncertain flag), and a
+Eval sets when planned: a fixed set of test photos with expected tags
+(including one ambiguous case that must trip the uncertain flag); a
 golden set of reasons → explanations where the groundedness check must
-reject an injected unfaithful rewrite.
+reject an injected unfaithful rewrite; for the assistant and outfits, a
+check that no item or tag outside the reviewed set appears.
 
 **Personal-fit spike follow-ups** (roadmap Phase 13). Spike 1 asked an
 LLM to tag 8 garment photos (`scripts/spike_photo_tagging.py`; raw log
@@ -263,7 +302,7 @@ decisions:
 Caveat: the same person picked the tags and judged the verdicts, so a
 clean run only shows the rules aren't obviously wrong.
 
-**Also deferred:**
+## Out of Scope (Deferred)
 
 - LLM-classified garment catalog replacing `garments.yaml` (roadmap
   Phase 12).
