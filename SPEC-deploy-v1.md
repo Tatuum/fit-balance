@@ -1,6 +1,6 @@
 # Spec Delta: Deploy v1 (Phase 14)
 
-Status: proposed
+Status: approved
 
 ## Objective
 
@@ -107,8 +107,8 @@ Inherits `SPEC.md`'s boundaries. Additions:
 
 ## Out of Scope (Deferred)
 
-- Photo upload, accounts, a database, new endpoints beyond `/health` — the
-  roadmap says no.
+- Photo upload, accounts, a database, LLM calls, new endpoints beyond
+  `/health` — they come after this change (`SPEC.md`, AI Features).
 - Infrastructure-as-code (Terraform and similar) — more setup than the goal
   needs; future work.
 - Kubernetes, load balancers, multi-region — not needed at this scale.
